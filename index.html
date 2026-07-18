@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Attendance System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- face-api.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+</head>
+<body>
+    <!-- Background Glow Blobs -->
+    <div class="glow-blob glow-purple"></div>
+    <div class="glow-blob glow-blue"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo-icon">
+                    <i data-lucide="scan-face"></i>
+                </div>
+                <h2>AuraScan</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-tab="scanner" id="nav-scanner-btn">
+                    <i data-lucide="camera"></i>
+                    <span>Smart Scanner</span>
+                </button>
+                <button class="nav-btn" data-tab="register">
+                    <i data-lucide="user-plus"></i>
+                    <span>Register User</span>
+                </button>
+                <button class="nav-btn" data-tab="logs">
+                    <i data-lucide="clipboard-list"></i>
+                    <span>Attendance Logs</span>
+                </button>
+                <button class="nav-btn" data-tab="users">
+                    <i data-lucide="users"></i>
+                    <span>User Directory</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator online">
+                    <span class="status-dot"></span>
+                    <span class="status-text">FastAPI Backend Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <span class="header-pretitle">Enterprise Edition</span>
+                    <h1 id="page-title">Dashboard Overview</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="date-time-widget">
+                        <i data-lucide="clock"></i>
+                        <span id="live-clock">12:00:00 PM</span>
+                        <span class="divider">|</span>
+                        <span id="live-date">July 18, 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section class="tab-panel active" id="tab-dashboard">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i data-lucide="users-2"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Registered</h3>
+                            <p class="stat-value" id="stat-total-users">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i data-lucide="calendar-check-2"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Present Today</h3>
+                            <p class="stat-value" id="stat-present-today">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i data-lucide="hourglass"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Late Arrivals</h3>
+                            <p class="stat-value" id="stat-late-today">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Attendance Rate</h3>
+                            <p class="stat-value" id="stat-attendance-rate">0%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lower Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Recent Activity Card -->
+                    <div class="dashboard-card recent-activity">
+                        <div class="card-header">
+                            <h2>Recent Activity</h2>
+                            <i data-lucide="activity" class="text-purple"></i>
+                        </div>
+                        <div class="card-content scrollable" id="recent-activity-list">
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </div>
+
+                    <!-- System Overview Card -->
+                    <div class="dashboard-card analytics-card">
+                        <div class="card-header">
+                            <h2>Analytics & Configuration</h2>
+                            <i data-lucide="sliders" class="text-blue"></i>
+                        </div>
+                        <div class="card-content">
+                            <div class="config-section">
+                                <div class="config-row">
+                                    <div class="config-label">
+                                        <h4>Late Entry Limit</h4>
+                                        <p>Check-ins after this time will be tagged as Late.</p>
+                                    </div>
+                                    <span class="config-value">09:00 AM</span>
+                                </div>
+                                <div class="config-row">
+                                    <div class="config-label">
+                                        <h4>AI Model Engine</h4>
+                                        <p>Detection model running in browser.</p>
+                                    </div>
+                                    <span class="config-value bg-purple">SSD Mobilenet v1</span>
+                                </div>
+                                <div class="config-row">
+                                    <div class="config-label">
+                                        <h4>Confidence Threshold</h4>
+                                        <p>Minimum recognition similarity confidence.</p>
+                                    </div>
+                                    <span class="config-value bg-cyan">55%</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Attendance Status Summary Chart -->
+                            <div class="chart-summary">
+                                <h3>Today's Attendance Split</h3>
+                                <div class="custom-progress-bar">
+                                    <div class="bar-fill present" id="bar-present" style="width: 0%"></div>
+                                    <div class="bar-fill late" id="bar-late" style="width: 0%"></div>
+                                    <div class="bar-fill absent" id="bar-absent" style="width: 100%"></div>
+                                </div>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-dot present"></span> Present</span>
+                                    <span class="legend-item"><span class="legend-dot late"></span> Late</span>
+                                    <span class="legend-item"><span class="legend-dot absent"></span> Missing</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Smart Scanner Tab -->
+            <section class="tab-panel" id="tab-scanner">
+                <div class="scanner-container">
+                    <div class="scanner-main">
+                        <!-- Video Viewport -->
+                        <div class="video-card">
+                            <div class="scanner-status" id="scanner-state-label">
+                                <span class="pulse-indicator"></span>
+                                Camera Initializing...
+                            </div>
+                            
+                            <div class="video-wrapper">
+                                <video id="scanner-video" width="640" height="480" autoplay muted playsinline></video>
+                                <canvas id="scanner-canvas" width="640" height="480"></canvas>
+                                
+                                <!-- Scanner Animated Overlay Lines -->
+                                <div class="scan-laser-line" id="scan-line"></div>
+                            </div>
+
+                            <div class="video-controls">
+                                <button class="btn btn-primary" id="btn-start-scanner">
+                                    <i data-lucide="play"></i> Start Camera
+                                </button>
+                                <button class="btn btn-danger" id="btn-stop-scanner" disabled>
+                                    <i data-lucide="square"></i> Stop Camera
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scanner Info panel -->
+                    <div class="scanner-sidebar">
+                        <div class="dashboard-card card-full">
+                            <div class="card-header">
+                                <h2>Smart Scanner Feed</h2>
+                                <i data-lucide="brain-circuit" class="text-cyan"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="instruction-box">
+                                    <div class="instruction-step">
+                                        <div class="step-num">1</div>
+                                        <p>Click <strong>Start Camera</strong> to activate scanner.</p>
+                                    </div>
+                                    <div class="instruction-step">
+                                        <div class="step-num">2</div>
+                                        <p>Position your face within the camera frame.</p>
+                                    </div>
+                                    <div class="instruction-step">
+                                        <div class="step-num">3</div>
+                                        <p>The AI will automatically identify you, draw your profile, and log your attendance.</p>
+                                    </div>
+                                </div>
+
+                                <!-- Attendance Success Toast Widget -->
+                                <div class="attendance-success-toast" id="scanner-success-toast">
+                                    <div class="toast-icon">
+                                        <i data-lucide="badge-check"></i>
+                                    </div>
+                                    <div class="toast-details">
+                                        <h4 id="toast-user-name">Welcome User</h4>
+                                        <p id="toast-user-meta">Employee | Tech Dept</p>
+                                        <div class="toast-badge" id="toast-log-type">CHECK-IN</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Register User Tab -->
+            <section class="tab-panel" id="tab-register">
+                <div class="register-layout">
+                    <!-- Enrollment Details Card -->
+                    <div class="dashboard-card register-form-card">
+                        <div class="card-header">
+                            <h2>User Details</h2>
+                            <i data-lucide="file-text" class="text-purple"></i>
+                        </div>
+                        <div class="card-content">
+                            <form id="register-user-form" class="premium-form">
+                                <div class="form-group">
+                                    <label for="reg-user-id">Student / Employee ID</label>
+                                    <input type="text" id="reg-user-id" placeholder="e.g. EMP-1049" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-name">Full Name</label>
+                                    <input type="text" id="reg-name" placeholder="e.g. John Doe" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-dept">Department</label>
+                                    <select id="reg-dept" required>
+                                        <option value="" disabled selected>Select Department</option>
+                                        <option value="Engineering">Engineering</option>
+                                        <option value="Product Management">Product Management</option>
+                                        <option value="Marketing">Marketing</option>
+                                        <option value="Finance">Finance</option>
+                                        <option value="Human Resources">Human Resources</option>
+                                        <option value="Administration">Administration</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-role">Role</label>
+                                    <select id="reg-role" required>
+                                        <option value="" disabled selected>Select Role</option>
+                                        <option value="Employee">Employee</option>
+                                        <option value="Student">Student</option>
+                                        <option value="Admin">Admin</option>
+                                        <option value="Contractor">Contractor</option>
+                                    </select>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Face Enrollment Viewport -->
+                    <div class="dashboard-card register-camera-card">
+                        <div class="card-header">
+                            <h2>Biometric Capture</h2>
+                            <i data-lucide="camera" class="text-blue"></i>
+                        </div>
+                        <div class="card-content">
+                            <div class="registration-camera-wrapper">
+                                <video id="register-video" width="400" height="300" autoplay muted playsinline></video>
+                                <canvas id="register-canvas" width="400" height="300"></canvas>
+                                
+                                <div class="camera-placeholder" id="camera-placeholder">
+                                    <i data-lucide="video-off"></i>
+                                    <p>Camera is closed</p>
+                                </div>
+
+                                <div class="face-capture-guide" id="face-guide">
+                                    <span class="guide-corner tl"></span>
+                                    <span class="guide-corner tr"></span>
+                                    <span class="guide-corner bl"></span>
+                                    <span class="guide-corner br"></span>
+                                </div>
+                            </div>
+
+                            <div class="register-actions">
+                                <button class="btn btn-secondary" id="btn-start-reg-camera">
+                                    <i data-lucide="video"></i> Open Camera
+                                </button>
+                                <button class="btn btn-primary" id="btn-capture-face" disabled>
+                                    <i data-lucide="focus"></i> Register Profile
+                                </button>
+                            </div>
+
+                            <div class="status-msg" id="reg-status-msg">
+                                Enter user details and open camera to enroll face.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Attendance Logs Tab -->
+            <section class="tab-panel" id="tab-logs">
+                <div class="dashboard-card card-full">
+                    <div class="card-header filter-header">
+                        <h2>Attendance Logs</h2>
+                        
+                        <!-- Search Filters -->
+                        <div class="filter-controls">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="filter-user-id" placeholder="Filter by User ID...">
+                            </div>
+                            <div class="search-input-wrapper">
+                                <i data-lucide="calendar"></i>
+                                <input type="date" id="filter-date">
+                            </div>
+                            <button class="btn btn-secondary btn-icon" id="btn-clear-filters" title="Clear Filters">
+                                <i data-lucide="x"></i>
+                            </button>
+                            <button class="btn btn-success" id="btn-export-csv">
+                                <i data-lucide="download"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-content scrollable log-table-container">
+                        <table class="premium-table">
+                            <thead>
+                                <tr>
+                                    <th>Log ID</th>
+                                    <th>User</th>
+                                    <th>User ID</th>
+                                    <th>Time</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                        <div class="empty-state" id="logs-empty-state" style="display: none;">
+                            <i data-lucide="folder-open"></i>
+                            <p>No attendance logs found matching filters.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- User Directory Tab -->
+            <section class="tab-panel" id="tab-users">
+                <div class="dashboard-card card-full">
+                    <div class="card-header">
+                        <h2>Enrolled Users Directory</h2>
+                        <span class="user-count-badge" id="directory-count">0 Users</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="users-grid scrollable" id="users-directory-grid">
+                            <!-- Populated dynamically -->
+                        </div>
+                        <div class="empty-state" id="users-empty-state" style="display: none;">
+                            <i data-lucide="user-x"></i>
+                            <p>No registered users. Go to the "Register User" tab to add someone.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script Entrypoint -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
